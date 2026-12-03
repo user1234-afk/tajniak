@@ -1,0 +1,10 @@
+{
+  "appId": "pl.tajniak.gra",
+  "appName": "Tajniak",
+  "webDir": "www",
+  "backgroundColor": "#1b1026",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1b1026"
+  }
+}
