@@ -28,6 +28,7 @@
   };
   client.on("connect", function () { connectedOnce = true; waiters.splice(0).forEach(function (f) { f(); }); net.online = true; window.dispatchEvent(new Event("tj-net")); });
   client.on("close", function () { net.online = false; window.dispatchEvent(new Event("tj-net")); });
+  client.on("error", function (e) { net.lastError = e && e.message; window.dispatchEvent(new Event("tj-net")); });
   client.on("message", function (topic, buf) {
     if (topic.indexOf(P) !== 0) return;
     var parts = topic.slice(P.length).split("/"), v = null;
@@ -45,8 +46,9 @@
   var net = {
     kind: "mqtt", offset: 0, online: false,
     init: async function () {
-      var id = null; try { id = localStorage.getItem("tj-id"); } catch (e) {}
-      if (!id) { id = "u" + Math.random().toString(36).slice(2, 12); try { localStorage.setItem("tj-id", id); } catch (e) {} }
+      // Osobny gracz na każdą kartę: identyfikator w sessionStorage (przetrwa odświeżenie tej karty).
+      var id = null; try { id = sessionStorage.getItem("tj-id"); } catch (e) {}
+      if (!id) { id = "u" + Math.random().toString(36).slice(2, 12); try { sessionStorage.setItem("tj-id", id); } catch (e) {} }
       return id;
     },
     getRoom: async function (c) {

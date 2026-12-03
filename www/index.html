@@ -197,6 +197,7 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
     <button class="ice" data-a="toJoin">Dołącz kodem</button>
     <button class="ghost" data-a="toRules">Jak grać</button>
   </div>
+  <p id="netState" class="small mute" style="margin-top:14px;display:flex;align-items:center;gap:8px" hidden><i id="netDot" style="width:10px;height:10px;border-radius:50%;background:var(--sun);display:inline-block"></i><span id="netTxt">Łączenie z serwerem gry…</span></p>
   <p id="prevNote" class="preview" hidden>Wersja podglądowa: wszyscy gracze grają w tej przeglądarce. Dodaj boty w poczekalni albo otwórz grę w kilku kartach. Multiplayer między telefonami działa w wersji na App Store.</p>
 </section>
 
@@ -531,7 +532,9 @@ async function joinAs(code, name) {
 async function joinRoom() {
   const name = $("#jname").value.trim(), code = $("#jcode").value.trim().toUpperCase();
   if (!name) return toast("Wpisz imię"); if (!/^[A-Z]{4}$/.test(code)) return toast("Kod ma 4 litery");
-  const room = await NET.getRoom(code); if (!room) return toast("Nie ma takiego pokoju");
+  if (NET.kind === "mqtt" && !NET.online) toast("Łączę z serwerem gry…");
+  const room = await NET.getRoom(code);
+  if (!room) return toast(NET.kind === "mqtt" && !NET.online ? "Brak połączenia z serwerem gry. Sprawdź internet i spróbuj ponownie." : "Nie ma pokoju " + code + ". Sprawdź kod.");
   await connect(code); await joinAs(code, name); show("lobby");
 }
 const BOTS = ["Kuba","Ola","Zosia","Bartek","Magda","Tomek","Ania","Piotr","Kasia","Michał","Wiktoria","Rafał","Julia","Szymon","Ewa","Kamil","Natalia","Adam","Paula"];
@@ -821,7 +824,8 @@ function render() {
   if (UI.view === "game") { if (D.room && D.room.status === "play") { renderGame(); botConfirms(); } }
 }
 setInterval(() => { if (UI.view === "game") render(); }, 1000);
-if (NET.kind === "mqtt") { let offT = null; const upd = () => { clearTimeout(offT); if (NET.online) $("#offline").hidden = true; else offT = setTimeout(() => $("#offline").hidden = NET.online, 3000); }; addEventListener("tj-net", upd); upd(); }
+if (NET.kind === "mqtt") { $("#netState").hidden = false; let offT = null; const upd = () => { clearTimeout(offT);
+  $("#netDot").style.background = NET.online ? "#7fe0b5" : "var(--sun)"; $("#netTxt").textContent = NET.online ? "Połączono z serwerem gry" : (NET.lastError ? "Brak połączenia z serwerem gry — próbuję dalej" : "Łączenie z serwerem gry…"); if (NET.online) $("#offline").hidden = true; else offT = setTimeout(() => $("#offline").hidden = NET.online, 3000); }; addEventListener("tj-net", upd); upd(); }
 
 /* ---------- boot ---------- */
 (async () => {
