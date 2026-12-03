@@ -5,7 +5,8 @@ Cała gra mieści się w folderze `www/`. Ten sam kod działa na trzy sposoby:
 | Wersja | Co działa | Ustawienie w `www/config.js` |
 |---|---|---|
 | Podgląd (link z Claude) | cała gra w jednej przeglądarce: boty, kilka kart | `net: "local"` |
-| Strona WWW / PWA | prawdziwy multiplayer między telefonami | `net: "firebase"` + konfiguracja Firebase |
+| Strona WWW (teraz) | multiplayer między telefonami przez publiczny serwer MQTT, bez kont | `net: "mqtt"` (domyślnie) |
+| Strona WWW / PWA (docelowo) | multiplayer na własnym, prywatnym serwerze | `net: "firebase"` + konfiguracja Firebase |
 | Aplikacja iOS (App Store) | to samo, opakowane w Capacitor | jak wyżej + kroki niżej |
 
 ## Co jest w grze
@@ -23,6 +24,14 @@ Cała gra mieści się w folderze `www/`. Ten sam kod działa na trzy sposoby:
 - Boty do testowania w pojedynkę i przycisk „Przewiń 1 min” dla gospodarza.
 
 Treść misji edytujesz w `www/content.js`. Format jest opisany na górze pliku.
+
+## Szybki start: strona do grania ze znajomymi
+
+Wrzuć zawartość folderu `www/` na dowolny hosting stron statycznych (GitHub Pages, Netlify, Firebase Hosting).
+Domyślnie gra łączy telefony przez publiczny serwer `broker.emqx.io` — nie trzeba zakładać żadnych kont.
+To serwer testowy: działa za darmo, ale nikt nie gwarantuje jego dostępności, a dane pokojów są publiczne
+(trudne do znalezienia, ale nie szyfrowane). Na premierę w App Store przejdź na Firebase (krok 1).
+Po wrzuceniu ustaw `joinUrl` w `config.js` na adres strony — w poczekalni pojawi się kod QR.
 
 ## Krok 1. Backend (Firebase, darmowy plan wystarczy na start)
 
