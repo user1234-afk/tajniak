@@ -13,7 +13,7 @@ window.TJ_CONFIG = {
   net: "mqtt",
   mqttUrl: "wss://broker.emqx.io:8084/mqtt",
   unlockAll: true,
-  joinUrl: "",
+  joinUrl: "https://user1234-afk.github.io/tajniak/",
   firebase: null
   /* przykład:
   firebase: {
