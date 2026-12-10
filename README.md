@@ -1,5 +1,10 @@
 # Tajniak – aplikacja iOS + serwer gry
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/user1234-afk/tajniak/tree/ios-swiftui)
+[![Testy serwera](https://github.com/user1234-afk/tajniak/actions/workflows/server-tests.yml/badge.svg?branch=ios-swiftui)](https://github.com/user1234-afk/tajniak/actions/workflows/server-tests.yml)
+
+**Serwer w chmurze jednym kliknięciem:** kliknij przycisk „Deploy to Render” wyżej, zaloguj się przez GitHuba i zatwierdź. Po kilku minutach dostaniesz adres `https://tajniak-server-xxxx.onrender.com`. Wpisz go w aplikacji (koło zębate na ekranie startowym). Każdy push na tę gałąź sam aktualizuje serwer.
+
 ```
 Tajniak/
 ├── ios/                    ← aplikacja na iPhone'a (SwiftUI, iOS 17+)
@@ -44,10 +49,7 @@ W symulatorze aplikacja od razu łączy się z serwerem na Macu (`http://localho
 3. Na iPhonie podłączonym kablem wybierz go w Xcode jako cel i naciśnij ▶︎. Za pierwszym razem włącz na telefonie: Ustawienia → Prywatność i ochrona → Tryb dewelopera.
 4. W aplikacji stuknij **koło zębate** na ekranie startowym i wpisz `http://192.168.1.10:3000`, potem **Sprawdź połączenie**. Zgódź się na dostęp do sieci lokalnej.
 
-**Przez internet (gracze w różnych miejscach, App Store):** wrzuć serwer do chmury, np. Render.com:
-1. Wrzuć folder `server` do repozytorium na GitHubie.
-2. Na render.com: New → Web Service → wybierz repozytorium → Runtime: **Docker** → Create.
-3. Dostaniesz adres typu `https://tajniak-xxxx.onrender.com`. Wpisz go w aplikacji (koło zębate), a przed wydaniem w App Store zmień domyślny adres w `ios/Tajniak/GameStore.swift` (`defaultServer`).
+**Przez internet (gracze w różnych miejscach, App Store):** użyj przycisku „Deploy to Render” na górze. Konfiguracja jest w pliku `render.yaml`. Dostaniesz adres typu `https://tajniak-server-xxxx.onrender.com`. Wpisz go w aplikacji (koło zębate), a przed wydaniem w App Store zmień domyślny adres w `ios/Tajniak/GameStore.swift` (`defaultServer`).
 
 Dobrze działają też Railway, Fly.io albo każdy VPS z Dockerem. Na darmowym planie Render serwer usypia po 15 min bezczynności, a pierwsze połączenie trwa wtedy ok. 30 s. Gry są krótkie, więc baza może się czyścić przy restarcie. Serwer i tak usuwa gry starsze niż 24 h.
 

@@ -1,0 +1,13 @@
+# Konfiguracja serwera gry dla Render.com (przycisk „Deploy to Render” w README).
+services:
+  - type: web
+    name: tajniak-server
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
