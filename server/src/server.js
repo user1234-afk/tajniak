@@ -248,9 +248,31 @@ function send(res, status, obj) {
   res.end(body);
 }
 
+// Wersja na telefon w przeglądarce (folder public/).
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const STATIC = {
+  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/index.html': ['index.html', 'text/html; charset=utf-8'],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
+  '/icon.png': ['icon.png', 'image/png'],
+  '/apple-touch-icon.png': ['icon.png', 'image/png'],
+  '/favicon.ico': ['icon.png', 'image/png'],
+};
+function serveStatic(req, res, pathname) {
+  const entry = req.method === 'GET' && STATIC[pathname];
+  if (!entry) return false;
+  const file = path.join(PUBLIC_DIR, entry[0]);
+  if (!fs.existsSync(file)) return false;
+  const body = fs.readFileSync(file);
+  res.writeHead(200, { 'Content-Type': entry[1], 'Content-Length': body.length, 'Cache-Control': entry[0] === 'icon.png' ? 'public, max-age=86400' : 'no-cache' });
+  res.end(body);
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const now = Date.now();
+  if (serveStatic(req, res, url.pathname)) return;
   try {
     const match = routes.find((r) => r.method === req.method && r.re.test(url.pathname));
     if (!match) fail(404, 'not_found', 'Nie ma takiego adresu.');

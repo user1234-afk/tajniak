@@ -48,8 +48,7 @@ struct GameTabView: View {
                         }
                     }
                     .tabItem {
-                        Label(secret.kind == "tajniak" ? "Tajniak" : "Geniusz",
-                              systemImage: secret.kind == "tajniak" ? "eye.slash" : "lightbulb")
+                        Label("Tajne", systemImage: "eye")
                     }
                     .tag(GameTab.tajne)
                 }

@@ -71,6 +71,11 @@ async function main() {
   };
 
   assert.equal((await call('GET', '/health')).json.scenarios, 60);
+  const page = await fetch(base + '/');
+  assert.equal(page.status, 200);
+  assert.ok((await page.text()).includes('TAJNIAK'));
+  assert.equal((await fetch(base + '/manifest.webmanifest')).status, 200);
+  console.log('✓ wersja w przeglądarce jest serwowana pod /');
 
   const host = (await call('POST', '/api/games', { name: 'Kuba', gender: 'm' })).json;
   assert.match(host.code, /^[A-Z0-9]{4}$/);

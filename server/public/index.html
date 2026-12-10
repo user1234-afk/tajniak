@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tajniak">
+<meta name="theme-color" content="#15130F">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Tajniak</title>
+<style>
+:root{--bg:#15130F;--bgred:#170F0D;--surface:#221F19;--surfred:#2A1714;--surfgold:#2A2414;--line:#3A352C;--line2:#4A4337;--paper:#EFE6D2;--paperdim:#D8CFBB;--ink:#1C1914;--inkm:#5C5345;--text:#F2EBDD;--textm:#CFC5B0;--textf:#A89F8C;--gold:#D9A441;--red:#9E2A20;--redb:#E2554A;--stamp:#A8281C;--green:#6FAF6A;--kraft:#C9A46A;--kraftd:#B8925A;--kraftsealed:#8C734E;
+--serif:"Playfair Display",Georgia,"Times New Roman",serif;--mono:"Courier Prime","Courier New",ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:20px 20px 120px;display:flex;flex-direction:column;gap:14px}
+h1,h2{margin:0}
+.title{font-family:var(--serif);font-weight:900}
+.mono{font-family:var(--mono)}
+.label{font-size:13px;font-weight:600;letter-spacing:1px;color:var(--gold);text-transform:uppercase}
+.muted{color:var(--textm)}.faint{color:var(--textf)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:10px;background:var(--red);color:#F5EEDC;font-weight:600;font-size:17px;text-decoration:none}
+.btn:disabled{opacity:.45}
+.btn.out{background:transparent;border:1px solid var(--gold);color:var(--gold);min-height:52px;font-size:16px}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--textm);min-height:52px;font-size:15px}
+.field{width:100%;height:54px;background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:0 16px;font-size:17px;outline:none}
+.field:focus{border-color:var(--gold)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.choice{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;font-size:15px}
+.choice.on{background:var(--paper);border-color:var(--paper);color:var(--ink);font-weight:600}
+.paper{background:var(--paper);color:var(--ink);border-radius:4px;padding:16px}
+.stamp{display:inline-block;border:3px solid var(--stamp);color:var(--stamp);font-family:var(--mono);font-weight:700;letter-spacing:2px;padding:3px 10px;transform:rotate(-4deg)}
+.card{background:var(--surface);border-radius:8px;padding:12px 14px}
+.err{background:var(--surfred);color:#E8C9C3;border-radius:8px;padding:12px;font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line2);background:var(--surface);font-size:14px}
+.chip.x{background:transparent;border-color:#2E2A23;color:#8A8273;text-decoration:line-through}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid #2E2A23;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top));margin-top:calc(-1 * env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center}
+.timer{font-family:var(--mono);font-weight:700;font-size:22px;color:var(--gold)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#1B1914;border-top:1px solid #2E2A23;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+.tab{background:none;border:0;color:var(--textf);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:48px}
+.tab.on{color:var(--gold);font-weight:600}
+.tab svg{width:22px;height:22px}
+.env{background:var(--kraft);border-radius:4px;overflow:hidden}
+.env .h{display:flex;justify-content:space-between;padding:10px 14px;background:var(--kraftd);color:#2A2115;font-size:12px;font-weight:600}
+.env .t{margin:12px 14px 14px;background:var(--paper);color:var(--ink);padding:12px;font-family:var(--mono);font-size:14px;line-height:1.45}
+.sealed{background:var(--kraftsealed);color:#F5EEDC;border-radius:4px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.lock{width:44px;height:44px;border-radius:22px;background:var(--red);display:flex;align-items:center;justify-content:center}
+.hint{display:flex;gap:12px;padding:14px;border-radius:4px;align-items:baseline}
+.hint.on{background:var(--paper);color:var(--ink)}
+.hint.off{border:1px dashed var(--line2);color:var(--textf)}
+.sus{background:var(--paper);color:var(--ink);border-radius:4px;padding:10px 12px}
+.sus.npc{background:var(--paperdim)}
+.traits{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:6px;font-family:var(--mono);font-size:11px}
+.traits span b{font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#1F1C17;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.toggle{width:52px;height:32px;border-radius:16px;border:0;background:var(--line2);position:relative;flex:none}
+.toggle.on{background:var(--red)}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#F5EEDC;transition:left .15s}
+.toggle.on::after{left:24px}
+.offline{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--surfred);color:#E8C9C3;padding:6px 12px;border-radius:14px;font-size:12px;z-index:30}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const API = '';
+const POLL_MS = 1500;
+const $app = document.getElementById('app');
+
+const ICONS = {
+  akta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>',
+  fakty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  koperty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 7l9 6 9-6"/></svg>',
+  tajne:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  oskarzenie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 4l6 6M11 7l6 6M4 20l7-7M9 9l6 6"/></svg>',
+  lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5EEDC" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  glass:'<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#D9A441" stroke-width="1.3" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path d="M7.5 9.5a3 3 0 0 1 3-3"/></svg>',
+};
+
+// ---------- stan ----------
+const ls = {
+  get(k, d){ try { const v = localStorage.getItem('tajniak.'+k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { v === null ? localStorage.removeItem('tajniak.'+k) : localStorage.setItem('tajniak.'+k, JSON.stringify(v)); } catch {} },
+};
+const S = {
+  name: ls.get('name', ''), gender: ls.get('gender', 'm'),
+  code: ls.get('code', null), token: ls.get('token', null),
+  seenRole: ls.get('seenRole', null),
+  state: null, offset: 0, offline: false, busy: false, error: null,
+  joinCode: new URLSearchParams(location.search).get('kod') || '',
+  tab: 'akta', vote: {}, voteRound: null, notebook: {}, nbRound: null, shotTarget: null,
+  modal: null, lastJson: '',
+};
+const now = () => Date.now() + S.offset;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clock = (sec) => { const s = Math.max(0, Math.ceil(sec)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+const roundKey = () => { const g = S.state && S.state.game; return g ? `${S.state.code}-${g.caseId}-${g.startedAt}` : null; };
+
+async function api(method, path, body){
+  let res;
+  try {
+    res = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', ...(S.token ? { 'X-Player-Token': S.token } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  } catch { throw { code: 'offline', message: 'Brak połączenia z serwerem. Jeśli serwer spał, poczekaj chwilę i spróbuj ponownie.' }; }
+  let json = {};
+  try { json = await res.json(); } catch {}
+  if (!res.ok) throw { code: json.error || 'http', message: json.message || 'Błąd serwera (' + res.status + ').' };
+  return json;
+}
+
+function setSession(code, token){ S.code = code; S.token = token; ls.set('code', code); ls.set('token', token); }
+function clearSession(msg){ S.code = S.token = null; S.state = null; S.lastJson = ''; ls.set('code', null); ls.set('token', null); S.error = msg || null; render(); }
+
+function applyState(s, sentAt){
+  if (sentAt) S.offset = s.serverNow - (sentAt + Date.now()) / 2;
+  const j = JSON.stringify({ ...s, serverNow: 0 });
+  if (j === S.lastJson) return;
+  S.lastJson = j; S.state = s;
+  const rk = roundKey();
+  if (rk && S.voteRound !== rk) { S.voteRound = rk; S.vote = s.game.myVote ? { ...s.game.myVote } : {}; S.shotTarget = null; S.tab = 'akta'; }
+  if (rk && S.nbRound !== rk) { S.nbRound = rk; S.notebook = ls.get('nb-' + rk, {}); }
+  render();
+}
+
+async function act(fn){
+  if (S.busy) return;
+  S.busy = true; S.error = null; render();
+  try { await fn(); S.error = null; } catch (e) { S.error = e.message || String(e); }
+  S.busy = false; render();
+}
+
+let polling = false;
+async function poll(){
+  if (polling) return; polling = true;
+  while (S.code && S.token) {
+    try {
+      const t = Date.now();
+      const s = await api('GET', `/api/games/${S.code}`);
+      if (S.offline) { S.offline = false; render(); }
+      applyState(s, t);
+    } catch (e) {
+      if (e.code === 'bad_token' || e.code === 'no_game') { clearSession(e.code === 'no_game' ? 'Ta gra już nie istnieje.' : 'Nie jesteś już w tej grze.'); break; }
+      if (!S.offline) { S.offline = true; render(); }
+    }
+    await new Promise((r) => setTimeout(r, POLL_MS));
+  }
+  polling = false;
+}
+
+// ---------- akcje ----------
+const A = {
+  create: () => act(async () => { const r = await api('POST', '/api/games', { name: S.name.trim(), gender: S.gender }); setSession(r.code, r.token); poll(); }),
+  join: () => act(async () => { const code = S.joinCode.toUpperCase(); const r = await api('POST', `/api/games/${code}/join`, { name: S.name.trim(), gender: S.gender }); setSession(r.code, r.token); poll(); }),
+  settings: (patch) => act(async () => applyState(await api('POST', `/api/games/${S.code}/settings`, patch))),
+  start: () => act(async () => applyState(await api('POST', `/api/games/${S.code}/start`, {}))),
+  shoot: (id) => act(async () => applyState(await api('POST', `/api/games/${S.code}/shot`, { targetPlayerId: id }))),
+  vote: () => act(async () => applyState(await api('POST', `/api/games/${S.code}/vote`, S.vote))),
+  finish: () => act(async () => applyState(await api('POST', `/api/games/${S.code}/finish`, {}))),
+  lobby: () => act(async () => applyState(await api('POST', `/api/games/${S.code}/lobby`, {}))),
+  leave: async () => { if (S.state && S.state.status !== 'playing') { try { await api('POST', `/api/games/${S.code}/leave`, {}); } catch {} } clearSession(); },
+};
+
+// ---------- widoki ----------
+function vStart(){
+  const can = S.name.trim().length > 0;
+  return `<div class="wrap" style="padding-top:28px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin:20px 0 8px">
+      ${ICONS.glass}
+      <h1 class="title" style="font-size:54px;letter-spacing:4px">TAJNIAK</h1>
+      <span class="stamp" style="color:var(--redb);border-color:var(--redb)">ŚCIŚLE TAJNE</span>
+      <p class="mono muted" style="text-align:center;font-size:17px;line-height:1.45;margin:8px 0 0">Jeden z was zna rozwiązanie.<br>I będzie kłamał do końca.</p>
+    </div>
+    <div class="label">Kim jesteś?</div>
+    <input class="field" id="name" placeholder="Twoje imię" maxlength="20" autocomplete="off" value="${esc(S.name)}">
+    <div class="seg">
+      <button class="choice ${S.gender==='m'?'on':''}" data-gender="m">On</button>
+      <button class="choice ${S.gender==='f'?'on':''}" data-gender="f">Ona</button>
+    </div>
+    <div class="faint" style="font-size:12px;margin-top:-6px">Płeć dobiera formy w aktach, np. „był” albo „była”.</div>
+    ${S.error ? `<div class="err">${esc(S.error)}</div>` : ''}
+    <button class="btn" id="create" ${!can||S.busy?'disabled':''}>${S.busy?'Łączę…':'Załóż śledztwo'}</button>
+    <div class="row">
+      <input class="field mono" id="code" placeholder="Kod gry" maxlength="4" autocapitalize="characters" autocomplete="off" style="font-weight:700;letter-spacing:4px" value="${esc(S.joinCode)}">
+      <button class="btn out" id="join" style="width:110px;min-height:54px" ${!can||S.joinCode.length!==4||S.busy?'disabled':''}>Dołącz</button>
+    </div>
+    <button class="btn ghost" data-modal="rules">Zasady gry</button>
+    <div class="faint" style="text-align:center;font-size:13px">3–10 graczy · ok. 20 minut · 60 spraw</div>
+  </div>`;
+}
+
+function vLobby(s){
+  const host = s.me.isHost;
+  const levels = ['łatwa','średnia','trudna','ekspert'];
+  return `<div class="wrap">
+    <div class="row" style="justify-content:space-between">
+      <button class="choice" id="leave" style="border:0;font-size:22px;width:44px">‹</button>
+      <h1 class="title" style="font-size:24px">${host?'Nowe śledztwo':'Lobby'}</h1>
+      <span style="width:44px"></span>
+    </div>
+    <div class="paper row" style="justify-content:space-between;border-radius:6px">
+      <div><div style="font-size:12px;letter-spacing:1px;color:var(--inkm)">KOD GRY</div>
+        <div class="mono" style="font-weight:700;font-size:34px;letter-spacing:6px">${esc(s.code)}</div></div>
+      <button id="share" style="height:44px;padding:0 16px;background:var(--ink);color:var(--paper);border:0;border-radius:8px;font-weight:600;font-size:14px">Udostępnij</button>
+    </div>
+    <div class="row" style="justify-content:space-between"><span class="label">Gracze (${s.players.length})</span><span class="faint" style="font-size:12px">maks. 10</span></div>
+    ${s.players.map((p) => `<div class="card row" style="height:46px;padding:0 12px">
+      <span style="flex:1;font-size:16px">${esc(p.name)} ${p.isHost?'<span style="font-size:12px;color:var(--gold)">· host</span>':''} ${p.id===s.me.id?'<span class="faint" style="font-size:12px">· ty</span>':''}</span>
+      <span style="font-size:13px;background:var(--line2);padding:4px 10px;border-radius:6px">${p.gender==='f'?'Ona':'On'}</span></div>`).join('')}
+    ${host ? `
+      <div class="label" style="margin-top:4px">Poziom trudności</div>
+      <div class="seg">${levels.map((l) => `<button class="choice ${s.level===l?'on':''}" data-level="${l}" style="font-size:13px">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>
+      <div class="card row"><div style="flex:1"><div style="font-weight:600;font-size:15px">Gracze jako podejrzani</div><div class="faint" style="font-size:12px">Wasze imiona trafią do akt. Ofiara zawsze fikcyjna.</div></div>
+        <button class="toggle ${s.playersAsSuspects?'on':''}" id="pas" aria-label="Gracze jako podejrzani" aria-pressed="${s.playersAsSuspects}"></button></div>
+      <div class="card row"><span style="flex:1;font-size:15px">Czas rundy: ${s.durationMinutes} min</span>
+        <button class="choice" data-dur="-5" style="width:44px">−</button><button class="choice" data-dur="5" style="width:44px">+</button></div>`
+    : `<div class="label" style="margin-top:4px">Ustawienia hosta</div><div class="muted" style="font-size:14px">Poziom: ${esc(s.level)} · ${s.durationMinutes} min · ${s.playersAsSuspects?'gracze w aktach':'tylko postacie'}</div>`}
+    ${S.error ? `<div class="err">${esc(S.error)}</div>` : ''}
+    ${host ? `<button class="btn" id="start" ${s.players.length<3||S.busy?'disabled':''}>Rozpocznij śledztwo</button>
+      ${s.players.length<3?'<div class="faint" style="text-align:center;font-size:13px">Potrzeba co najmniej 3 graczy.</div>':''}`
+    : `<div class="mono faint" style="text-align:center;padding:16px 0">Czekamy, aż host rozpocznie śledztwo…</div>`}
+  </div>`;
+}
+
+function vRole(g){
+  const R = { tajniak: ['Tajniak','var(--stamp)','Znasz rozwiązanie. Wrzuć do rozmowy fałszywy fakt i prowadź śledztwo na manowce. Od 2. minuty masz jeden strzał: zgadnij, kto jest Geniuszem.'],
+    geniusz: ['Geniusz','#8A6A1E','Co 2 minuty dostaniesz podpowiedź. Przemycaj ją w rozmowie tak, żeby Tajniak nie odgadł, że to ty.'],
+    detektyw: ['Detektyw','var(--ink)','Razem z resztą ustal, kto zabił, jak i dlaczego. Dziel się faktami, porównuj i skreślaj.'] }[g.myRole];
+  return `<div class="wrap">
+    <div class="mono faint" style="text-align:center;letter-spacing:3px;font-size:13px;margin-top:16px">NIE POKAZUJ NIKOMU EKRANU</div>
+    <div class="paper" style="display:flex;flex-direction:column;gap:14px;padding:24px 20px">
+      <span class="mono" style="font-size:12px;color:var(--inkm)">TECZKA OSOBOWA · ${esc(g.title.toUpperCase())}</span>
+      <h1 class="title" style="font-size:44px;color:${R[1]}">${R[0]}</h1>
+      <span class="stamp" style="align-self:flex-start;font-size:13px">ZATWIERDZONO</span>
+      <p style="margin:0;font-size:16px;line-height:1.5">${R[2]}</p>
+      <div style="height:1px;background:#C9BDA3"></div>
+      ${[['01','Wśród was jest Tajniak. Zna rozwiązanie i podrzuci fałszywy fakt.'],['02','Jest też ukryty Geniusz, który od 2. minuty dostaje podpowiedzi.'],['03','Koperty z dowodami otwierają się w 3. i 6. minucie.']].map(([n,t]) => `<div class="row" style="align-items:flex-start;font-size:14px"><b class="mono" style="color:var(--stamp)">${n}</b><span>${t}</span></div>`).join('')}
+    </div>
+    <button class="btn" id="seen">Otwórz akta sprawy</button>
+  </div>`;
+}
+
+function topBar(g){
+  return `<div class="top"><span class="mono faint" style="font-size:13px;letter-spacing:1px">SPRAWA ${esc(g.caseId)} · ${esc(g.level.toUpperCase())}</span>
+    <span class="timer" data-until="${g.endsAt}" data-warn="1">--:--</span></div>`;
+}
+
+function vAkta(g){
+  return `<h1 class="title" style="font-size:30px">${esc(g.title)}</h1>
+    <p class="muted" style="margin:0;font-size:15px;line-height:1.5">${esc(g.briefing)}</p>
+    ${g.shot.superHint ? `<div class="card" style="background:#1C2A1B"><div style="font-size:12px;font-weight:600;letter-spacing:1px;color:var(--green)">SUPERPODPOWIEDŹ · TAJNIAK SPUDŁOWAŁ</div><div class="mono" style="margin-top:4px">${esc(g.shot.superHint)}</div></div>` : ''}
+    <div class="label">Podejrzani</div>
+    ${g.suspects.map((s) => `<div class="sus ${s.isPlayer?'':'npc'}">
+      <div class="row" style="align-items:baseline"><b style="font-size:16px">${esc(s.name)}</b>${s.isPlayer?'':'<span style="font-size:11px;color:var(--inkm)">(postać)</span>'}<span style="flex:1"></span><span style="font-size:12px;color:var(--inkm);text-align:right">${esc(s.role)}</span></div>
+      ${s.traits.length ? `<div class="traits">${s.traits.map((t) => `<span><span style="color:var(--inkm)">${esc(t.label)}:</span> <b>${esc(t.value)}</b></span>`).join('')}</div>` : ''}
+    </div>`).join('')}
+    <div class="grid2">
+      <div style="border:1px solid var(--line);border-radius:6px;padding:12px"><div class="label" style="font-size:12px">Jak?</div><div class="muted" style="font-size:13px;margin-top:4px">${g.methods.map(esc).join(' · ')}</div></div>
+      <div style="border:1px solid var(--line);border-radius:6px;padding:12px"><div class="label" style="font-size:12px">Dlaczego?</div><div class="muted" style="font-size:13px;margin-top:4px">${g.motives.map(esc).join(' · ')}</div></div>
+    </div>`;
+}
+
+function vFakty(g){
+  const nb = S.notebook;
+  const chips = (items) => `<div class="chips">${items.map(([k, label]) => `<button class="chip ${nb[k]?'x':''}" data-nb="${esc(k)}">${esc(label)}</button>`).join('')}</div>`;
+  return `<h1 class="title" style="font-size:28px">Twoje fakty</h1>
+    <div class="faint" style="font-size:14px">Każdy fakt ma jeszcze jedna osoba. Uważaj: jeden fakt w grze podrzucił Tajniak.</div>
+    ${g.myFacts.map((f, i) => `<div class="paper" style="transform:rotate(${i%2?0.6:-0.8}deg)"><div class="mono" style="font-weight:700;font-size:13px;color:var(--stamp)">FAKT NR ${i+1}</div><div class="mono" style="font-size:16px;line-height:1.45;margin-top:6px">${esc(f)}</div></div>`).join('')}
+    <div class="label" style="margin-top:6px">Notatnik · stuknij, żeby skreślić</div>
+    ${chips(g.suspects.map((s) => ['s:'+s.slot, s.name]))}
+    ${chips(g.methods.map((m) => ['j:'+m, m]))}
+    ${chips(g.motives.map((m) => ['d:'+m, m]))}`;
+}
+
+function vKoperty(g){
+  return `<h1 class="title" style="font-size:28px">Koperty z dowodami</h1>
+    ${g.envelopes.map((e) => {
+      const min = Math.round((e.unlockAt - g.startedAt) / g.minuteMs);
+      return e.text ? `<div class="env"><div class="h"><span class="mono" style="font-size:15px;font-weight:700">KOPERTA ${e.key}</span><span>${min===0?'otwarta na starcie':'otwarta w '+min+'. minucie'}</span></div><div class="t">${esc(e.text)}</div></div>`
+        : `<div class="sealed"><span class="mono" style="font-weight:700">KOPERTA ${e.key}</span><div class="lock">${ICONS.lock}</div><span style="font-size:14px">Zapieczętowana. Otworzy się za <b class="mono" data-until="${e.unlockAt}">--:--</b></span></div>`;
+    }).join('')}`;
+}
+
+function vGeniusz(g, sec){
+  return `<div class="row" style="gap:14px"><div style="width:56px;height:56px;border-radius:28px;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold)">${ICONS.tajne}</div>
+      <div><div class="mono faint" style="font-size:12px;letter-spacing:2px">TWOJA ROLA</div><h1 class="title" style="font-size:32px;color:var(--gold)">Geniusz</h1></div></div>
+    <div class="muted" style="font-size:15px;line-height:1.5">Co dwie minuty dostajesz podpowiedź. Przemyć ją w rozmowie tak, żeby Tajniak nie zorientował się, że to ty.</div>
+    <div class="label">Podpowiedzi</div>
+    ${(sec.hints||[]).map((h) => `<div class="hint ${h.text?'on':'off'}"><b class="mono" style="font-size:13px;min-width:52px;color:${h.text?'#8A6A1E':'inherit'}">${h.minute} MIN</b>
+      ${h.text ? `<span class="mono" style="font-size:16px">${esc(h.text)}</span>` : `<span style="font-size:14px">Odblokuje się za <span class="mono" data-until="${h.unlockAt}">--:--</span></span>`}</div>`).join('')}
+    <div class="err">Jeśli Tajniak cię rozpozna, kolejne podpowiedzi będą fałszywe. Nie dowiesz się o tym.</div>`;
+}
+
+function vTajniak(s, g, sec){
+  const others = s.players.filter((p) => p.id !== s.me.id);
+  let shot;
+  if (sec.shotHit !== null && sec.shotHit !== undefined) {
+    shot = `<div class="card" style="background:var(--surfred);color:${sec.shotHit?'var(--green)':'#E8C9C3'}">${sec.shotHit ? `Trafienie: ${esc(sec.shotTarget)} to Geniusz. Kolejne podpowiedzi Geniusza są fałszywe.` : `Pudło: ${esc(sec.shotTarget)} nie jest Geniuszem. Detektywi dostali superpodpowiedź.`}</div>`;
+  } else if (sec.canShoot) {
+    const t = others.find((p) => p.id === S.shotTarget);
+    shot = `<div style="font-size:13px;color:#B9A49E">Trafisz: jego kolejne podpowiedzi będą fałszywe. Pudło: detektywi dostaną superpodpowiedź.</div>
+      <div class="grid2">${others.map((p) => `<button class="choice" data-target="${p.id}" style="${S.shotTarget===p.id?'background:var(--redb);border-color:var(--redb);color:#1C0F0C;font-weight:600':'border-color:#4A2E28'}">${esc(p.name)}</button>`).join('')}</div>
+      <button class="btn" id="shoot" ${!t||S.busy?'disabled':''}>${t?'Oddaj strzał: '+esc(t.name):'Wybierz cel'}</button>`;
+  } else {
+    shot = `<div style="font-size:14px;color:#B9A49E">Strzał odblokuje się za <span class="mono" data-until="${sec.shotAvailableAt}">--:--</span>.</div>`;
+  }
+  return `<div class="row" style="justify-content:space-between;align-items:baseline"><h1 class="title" style="font-size:32px;color:var(--redb)">Tajniak</h1><span class="mono" style="font-size:12px;letter-spacing:2px;color:#B9A49E">TYLKO DLA CIEBIE</span></div>
+    <div class="card" style="background:var(--surfred)"><div style="font-size:12px;font-weight:600;letter-spacing:1px;color:var(--redb)">ZNASZ PRAWDĘ</div><div style="margin-top:4px">${esc(sec.solution.kto)} · ${esc(sec.solution.jak)} · ${esc(sec.solution.dlaczego)}</div></div>
+    <div class="paper" style="border:2px dashed var(--stamp)"><div class="mono" style="font-weight:700;font-size:12px;color:var(--stamp)">TWÓJ FAŁSZYWY FAKT · WRZUĆ GO DO ROZMOWY</div><div class="mono" style="font-size:15px;line-height:1.45;margin-top:6px">${esc(sec.fakeFact)}</div></div>
+    <div class="label" style="color:var(--redb)">Argumenty na zmyłkę</div>
+    ${(sec.arguments||[]).map((a) => `<div style="font-size:14px;color:#E3D6D1">• ${esc(a)}</div>`).join('')}
+    <div style="height:1px;background:#3A211C;margin:4px 0"></div>
+    <div class="label" style="color:var(--redb)">Strzał w Geniusza · masz jeden</div>
+    ${shot}
+    ${S.error ? `<div class="err">${esc(S.error)}</div>` : ''}`;
+}
+
+function vOskarzenie(s, g){
+  const v = S.vote;
+  const complete = v.kto && v.jak && v.dlaczego;
+  const name = (slot) => (g.suspects.find((x) => x.slot === slot) || {}).name || slot;
+  return `<h1 class="title" style="font-size:28px">Akt oskarżenia</h1>
+    ${g.myVote ? `<div style="font-size:13px;color:var(--green)">Twój głos: ${esc(name(g.myVote.kto))} · ${esc(g.myVote.jak)} · ${esc(g.myVote.dlaczego)}. Możesz go zmienić do końca rundy.</div>` : ''}
+    <div class="label">Kto?</div>
+    <div class="grid3">${g.suspects.map((x) => `<button class="choice ${v.kto===x.slot?'on':''}" data-v="kto" data-val="${esc(x.slot)}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="label">Jak?</div>
+    <div class="grid2">${g.methods.map((m) => `<button class="choice ${v.jak===m?'on':''}" data-v="jak" data-val="${esc(m)}" style="font-size:14px">${esc(m)}</button>`).join('')}</div>
+    <div class="label">Dlaczego?</div>
+    <div class="grid2">${g.motives.map((m) => `<button class="choice ${v.dlaczego===m?'on':''}" data-v="dlaczego" data-val="${esc(m)}" style="font-size:14px">${esc(m)}</button>`).join('')}</div>
+    <div class="faint" style="text-align:center;font-size:13px;margin-top:6px">Głosowało ${g.votesCast} z ${s.players.length} · decyduje większość</div>
+    ${S.error ? `<div class="err">${esc(S.error)}</div>` : ''}
+    <button class="btn" id="vote" ${!complete||S.busy?'disabled':''}>${g.myVote?'Zmień głos':'Złóż oskarżenie'}</button>
+    ${s.me.isHost ? `<button class="btn ghost" id="finish">Zakończ rundę teraz</button>` : ''}`;
+}
+
+function vGame(s){
+  const g = s.game;
+  const tabs = [['akta','Akta'],['fakty','Fakty'],['koperty','Koperty']];
+  if (g.secret) tabs.push(['tajne', 'Tajne']);
+  tabs.push(['oskarzenie','Oskarżenie']);
+  if (!tabs.some(([k]) => k === S.tab)) S.tab = 'akta';
+  let body;
+  switch (S.tab) {
+    case 'fakty': body = vFakty(g); break;
+    case 'koperty': body = vKoperty(g); break;
+    case 'tajne': body = g.secret.kind === 'tajniak' ? vTajniak(s, g, g.secret) : vGeniusz(g, g.secret); break;
+    case 'oskarzenie': body = vOskarzenie(s, g); break;
+    default: body = vAkta(g);
+  }
+  const red = S.tab === 'tajne' && g.secret && g.secret.kind === 'tajniak';
+  document.body.style.background = red ? 'var(--bgred)' : 'var(--bg)';
+  return `${topBar(g)}<div class="wrap">${body}</div>
+    <nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${S.tab===k?'on':''}" data-tab="${k}">${ICONS[k]}${l}</button>`).join('')}</nav>`;
+}
+
+function vResult(s){
+  const r = s.result;
+  if (!r) return '<div class="wrap"><div class="faint">Wczytuję wynik…</div></div>';
+  const won = r.winner === 'detektywi';
+  const row = (label, value, ok, voted) => `<div class="row" style="justify-content:space-between;align-items:baseline;font-size:15px"><span style="color:var(--inkm)">${label}</span>
+    <span style="text-align:right"><b>${esc(value)}${ok?'  ✓':''}</b>${ok?'':`<br><span style="font-size:12px;color:var(--stamp)">wy: ${esc(voted || 'remis / brak głosów')}</span>`}</span></div>`;
+  return `<div class="wrap">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px">
+      <span class="stamp" style="font-size:20px;color:${won?'var(--green)':'var(--redb)'};border-color:${won?'var(--green)':'var(--redb)'}">SPRAWA ZAMKNIĘTA</span>
+      <h1 class="title" style="font-size:30px;text-align:center">${won?'Detektywi wygrywają':'Tajniak wygrywa'}</h1>
+      <div class="faint" style="font-size:14px">Oskarżenie trafne w ${r.score} z 3 punktów · głosów: ${r.votesCast}</div>
+    </div>
+    <div class="paper" style="display:flex;flex-direction:column;gap:8px">
+      ${row('Kto', r.solution.ktoName, r.correct.kto, r.accused.ktoName)}
+      ${row('Jak', r.solution.jak, r.correct.jak, r.accused.jak)}
+      ${row('Dlaczego', r.solution.dlaczego, r.correct.dlaczego, r.accused.dlaczego)}
+      <div style="height:1px;background:#C9BDA3"></div>
+      <div class="mono" style="font-size:14px;line-height:1.45">${esc(r.solution.opis)}</div>
+    </div>
+    <div class="label">Zdemaskowani</div>
+    <div class="grid2">
+      <div class="card" style="background:var(--surfred)"><div style="font-size:12px;font-weight:600;letter-spacing:1px;color:var(--redb)">TAJNIAK</div><div style="font-size:18px;font-weight:600">${esc(r.tajniak||'—')}</div><div style="font-size:12px;color:#B9A49E">${r.shot?`strzał w: ${esc(r.shot.target)} · ${r.shot.hit?'trafienie':'pudło'}`:'bez strzału'}</div></div>
+      <div class="card" style="background:var(--surfgold)"><div style="font-size:12px;font-weight:600;letter-spacing:1px;color:var(--gold)">GENIUSZ</div><div style="font-size:18px;font-weight:600">${esc(r.geniusz||'—')}</div><div style="font-size:12px;color:#B9A49E">${r.shot&&r.shot.hit?'podpowiedzi zatrute po trafieniu':'podpowiedzi prawdziwe'}</div></div>
+    </div>
+    <div style="border:1px solid var(--line);border-radius:8px;padding:14px"><div class="label" style="font-size:12px">Tok rozumowania</div><div class="muted" style="font-size:14px;margin-top:4px;line-height:1.5">${esc(r.solution.tok)}</div></div>
+    ${S.error ? `<div class="err">${esc(S.error)}</div>` : ''}
+    <div class="row">
+      <button class="btn ghost" id="leave" style="width:120px">Wyjdź</button>
+      ${s.me.isHost ? `<button class="btn" id="lobby">Następna sprawa</button>` : `<span class="faint" style="flex:1;text-align:center;font-size:13px">Host wybierze następną sprawę</span>`}
+    </div>
+  </div>`;
+}
+
+function vRules(){
+  const r = [['Cel','Razem ustalcie, kto zabił, jak i dlaczego. Każdy dostaje karty faktów i dzieli się nimi w rozmowie.'],
+    ['Tajniak','Jedna osoba zna rozwiązanie. Ma fałszywy fakt i argumenty, którymi zwodzi resztę. Od 2. minuty może raz strzelić, kto jest Geniuszem.'],
+    ['Geniusz','Co 2 minuty dostaje podpowiedź i musi ją przemycić w rozmowie. Jeśli Tajniak go trafi, następne podpowiedzi są fałszywe, a Geniusz o tym nie wie.'],
+    ['Pudło Tajniaka','Gdy Tajniak nie trafi, wszyscy dostają superpodpowiedź.'],
+    ['Koperty','Koperta A jest otwarta od startu, B w 3. minucie, C w 6. minucie. Na poziomie Ekspert jeden świadek kłamie.'],
+    ['Oskarżenie','Każdy głosuje: kto, jak, dlaczego. Decyduje większość. Detektywi wygrywają tylko przy 3 z 3.']];
+  return `<div class="overlay" data-close="1"><div class="sheet" style="max-height:85vh;overflow:auto">
+    ${r.map(([t, x]) => `<div><div class="title" style="font-size:22px;color:var(--gold)">${t}</div><div class="muted" style="font-size:15px;line-height:1.5;margin-top:4px">${x}</div></div>`).join('')}
+    <button class="btn out" data-close="1">Zamknij</button></div></div>`;
+}
+
+function vConfirm(text, okLabel, onOk){
+  S.confirmOk = onOk;
+  return `<div class="overlay" data-close="1"><div class="sheet"><div style="font-size:17px;text-align:center;margin-bottom:4px">${text}</div>
+    <button class="btn" id="confirm-ok">${okLabel}</button><button class="btn ghost" data-close="1">Anuluj</button></div></div>`;
+}
+
+// ---------- render ----------
+function render(){
+  const s = S.state;
+  let html;
+  document.body.style.background = 'var(--bg)';
+  if (!S.code || !S.token) html = vStart();
+  else if (!s) html = `<div class="wrap" style="align-items:center;padding-top:120px"><div class="mono faint">${S.offline?'Łączę z serwerem… (jeśli spał, potrwa to do minuty)':'Wczytuję śledztwo…'}</div><button class="btn ghost" id="leave" style="max-width:200px;margin-top:24px">Wyjdź z gry</button></div>`;
+  else if (s.status === 'lobby') html = vLobby(s);
+  else if (s.status === 'playing') html = S.seenRole === roundKey() ? vGame(s) : vRole(s.game);
+  else html = vResult(s);
+  if (S.modal === 'rules') html += vRules();
+  else if (S.modal) html += S.modal;
+  if (S.offline && S.state) html += '<div class="offline">Brak połączenia…</div>';
+  const scrollY = window.scrollY;
+  const active = document.activeElement && document.activeElement.id;
+  $app.innerHTML = html;
+  window.scrollTo(0, scrollY);
+  if (active) { const el = document.getElementById(active); if (el && el.tagName === 'INPUT') { el.focus(); const v = el.value; el.setSelectionRange(v.length, v.length); } }
+  tick();
+}
+
+function tick(){
+  const n = now();
+  document.querySelectorAll('[data-until]').forEach((el) => {
+    const left = (Number(el.dataset.until) - n) / 1000;
+    el.textContent = clock(left);
+    if (el.dataset.warn) el.style.color = left < 120 ? 'var(--redb)' : 'var(--gold)';
+    if (left <= 0 && !el.dataset.fired) { el.dataset.fired = '1'; }
+  });
+}
+setInterval(tick, 1000);
+
+// ---------- zdarzenia ----------
+$app.addEventListener('input', (e) => {
+  if (e.target.id === 'name') { S.name = e.target.value; ls.set('name', S.name); updateStartButtons(); }
+  if (e.target.id === 'code') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); if (v !== e.target.value) e.target.value = v; S.joinCode = v; updateStartButtons(); }
+});
+function updateStartButtons(){
+  const can = S.name.trim().length > 0;
+  const c = document.getElementById('create'); if (c) c.disabled = !can || S.busy;
+  const j = document.getElementById('join'); if (j) j.disabled = !can || S.joinCode.length !== 4 || S.busy;
+}
+
+$app.addEventListener('click', (e) => {
+  const t = e.target.closest('button,[data-close]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.close && e.target === t) { S.modal = null; render(); return; }
+  if (t.id === 'confirm-ok') { const f = S.confirmOk; S.modal = null; render(); f && f(); return; }
+  if (d.modal) { S.modal = d.modal; render(); return; }
+  if (d.gender) { S.gender = d.gender; ls.set('gender', S.gender); render(); return; }
+  if (t.id === 'create') return A.create();
+  if (t.id === 'join') return A.join();
+  if (t.id === 'leave') return A.leave();
+  if (t.id === 'share') {
+    const url = location.origin + '/?kod=' + S.state.code;
+    const text = 'Dołącz do śledztwa w Tajniaku! Kod gry: ' + S.state.code;
+    if (navigator.share) navigator.share({ title: 'Tajniak', text, url }).catch(() => {});
+    else if (navigator.clipboard) { navigator.clipboard.writeText(text + ' ' + url); t.textContent = 'Skopiowano'; }
+    return;
+  }
+  if (d.level) return A.settings({ level: d.level });
+  if (t.id === 'pas') return A.settings({ playersAsSuspects: !S.state.playersAsSuspects });
+  if (d.dur) { const v = Math.min(40, Math.max(10, S.state.durationMinutes + Number(d.dur))); return A.settings({ durationMinutes: v }); }
+  if (t.id === 'start') return A.start();
+  if (t.id === 'seen') { S.seenRole = roundKey(); ls.set('seenRole', S.seenRole); window.scrollTo(0, 0); render(); return; }
+  if (d.tab) { S.tab = d.tab; S.error = null; window.scrollTo(0, 0); render(); return; }
+  if (d.nb) { S.notebook[d.nb] = !S.notebook[d.nb]; ls.set('nb-' + roundKey(), S.notebook); render(); return; }
+  if (d.target) { S.shotTarget = d.target; render(); return; }
+  if (t.id === 'shoot') {
+    const p = S.state.players.find((x) => x.id === S.shotTarget);
+    S.modal = vConfirm('Strzał jest tylko jeden. Na pewno <b>' + esc(p.name) + '</b>?', 'Strzelam', () => A.shoot(p.id));
+    render(); return;
+  }
+  if (d.v) { S.vote[d.v] = d.val; render(); return; }
+  if (t.id === 'vote') return A.vote();
+  if (t.id === 'finish') { S.modal = vConfirm('Zakończyć rundę i pokazać rozwiązanie?', 'Zakończ', A.finish); render(); return; }
+  if (t.id === 'lobby') return A.lobby();
+});
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.code) poll(); });
+
+render();
+if (S.code && S.token) poll();
+</script>
+</body>
+</html>

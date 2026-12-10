@@ -1,0 +1,12 @@
+{
+  "name": "Tajniak",
+  "short_name": "Tajniak",
+  "description": "Detektywistyczna gra imprezowa. Jeden z was zna rozwiązanie i kłamie.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15130F",
+  "theme_color": "#15130F",
+  "lang": "pl",
+  "icons": [{ "src": "/icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}

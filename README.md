@@ -1,5 +1,7 @@
 # Tajniak – aplikacja iOS + serwer gry
 
+**Graj od razu na iPhonie:** otwórz w Safari https://tajniak-server.onrender.com, stuknij „Udostępnij” → „Do ekranu początkowego”. Działa jak aplikacja, bez Maca i bez App Store.
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/user1234-afk/tajniak/tree/ios-swiftui)
 [![Testy serwera](https://github.com/user1234-afk/tajniak/actions/workflows/server-tests.yml/badge.svg?branch=ios-swiftui)](https://github.com/user1234-afk/tajniak/actions/workflows/server-tests.yml)
 
