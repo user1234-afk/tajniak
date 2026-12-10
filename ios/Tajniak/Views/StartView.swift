@@ -139,7 +139,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Adres serwera")
                 } footer: {
-                    Text("Symulator na Macu: http://localhost:3000. Telefon w tej samej sieci Wi-Fi: adres IP Maca, np. http://192.168.1.10:3000. Serwer w chmurze: jego adres https://…")
+                    Text("Domyślnie: serwer w chmurze. Symulator z serwerem na Macu: http://localhost:3000. Telefon w tej samej sieci Wi-Fi: adres IP Maca, np. http://192.168.1.10:3000. Serwer w chmurze: jego adres https://…")
                 }
                 Section {
                     Button("Przywróć domyślny") { store.serverAddress = GameStore.defaultServer }

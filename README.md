@@ -39,7 +39,7 @@ Test całej gry (5 symulowanych graczy, przyspieszony zegar): `npm test`.
 3. Zmień **Bundle Identifier** z `com.example.tajniak` na własny, np. `pl.twojeimie.tajniak`.
 4. Na górze wybierz symulator (np. iPhone 16) i naciśnij ▶︎ (Cmd+R).
 
-W symulatorze aplikacja od razu łączy się z serwerem na Macu (`http://localhost:3000`).
+Aplikacja od razu łączy się z serwerem w chmurze: `https://tajniak-server.onrender.com`. Żeby testować z serwerem na Macu, wpisz w aplikacji (koło zębate) `http://localhost:3000`.
 
 ## 3. Gra na prawdziwych telefonach
 

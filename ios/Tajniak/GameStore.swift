@@ -5,7 +5,7 @@ import Observation
 @MainActor
 @Observable
 final class GameStore {
-    static let defaultServer = "http://localhost:3000"
+    static let defaultServer = "https://tajniak-server.onrender.com"
 
     var serverAddress: String {
         didSet { UserDefaults.standard.set(serverAddress, forKey: "serverAddress") }
