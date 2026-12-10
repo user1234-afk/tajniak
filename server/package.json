@@ -1,0 +1,12 @@
+{
+  "name": "tajniak-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serwer gry Tajniak: kody gry, lobby, role, fakty, koperty, głosowanie. Bez zewnętrznych zależności.",
+  "main": "src/server.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "test": "node --no-warnings test/run.js"
+  }
+}

@@ -1,102 +1,92 @@
-# Tajniak — gra imprezowa na telefony
+# Tajniak – aplikacja iOS + serwer gry
 
-Cała gra mieści się w folderze `www/`. Ten sam kod działa na trzy sposoby:
-
-| Wersja | Co działa | Ustawienie w `www/config.js` |
-|---|---|---|
-| Podgląd (link z Claude) | cała gra w jednej przeglądarce: boty, kilka kart | `net: "local"` |
-| Strona WWW (teraz) | multiplayer między telefonami przez publiczny serwer MQTT, bez kont | `net: "mqtt"` (domyślnie) |
-| Strona WWW / PWA (docelowo) | multiplayer na własnym, prywatnym serwerze | `net: "firebase"` + konfiguracja Firebase |
-| Aplikacja iOS (App Store) | to samo, opakowane w Capacitor | jak wyżej + kroki niżej |
-
-## Co jest w grze
-
-- Pokój z 4-literowym kodem (i kodem QR, gdy ustawisz `joinUrl`), przełączniki „co jest na imprezie”, długość rundy 20 / 12 / 6 min.
-- 7 trybów: Domówka i Posiadówka (darmowe), Osiemnastka, Wesele, Pikantne 18+, Wyjazd, Firmówka (płatne).
-- Losowanie ról co rundę: agenci (1 na ~5 graczy), goście, Informator od 8 osób, Solenizant w Osiemnastce.
-- 103 misje agenta i 40 zadań gościa w trybie podstawowym, plus osobne pule dla każdego trybu (`www/content.js`).
-- Generator wstawia imiona prawdziwych graczy do misji.
-- Karta odsłania się dopiero po przytrzymaniu palca i sama się zakrywa. Ekran wygląda tak samo dla każdej roli.
-- Agent: 3 misje do wyboru, bierze 2, raz na rundę losuje od nowa, ma przykrywkę (kopię zadania gościa).
-- 3 fazy, 2 wydarzenia (z 6) i wskazówki po każdym, oskarżenia z żetonami, „Pokaż kartę” raz na rundę.
-- Finałowe głosowanie, potwierdzanie misji przez osoby, których dotyczyły, ranking z rozbiciem punktów.
-- Nadrabianie dla ostatniego gracza po fazie 1, Księga rad na weselu, ranking całego wieczoru / wyjazdu.
-- Boty do testowania w pojedynkę i przycisk „Przewiń 1 min” dla gospodarza.
-
-Treść misji edytujesz w `www/content.js`. Format jest opisany na górze pliku.
-
-## Szybki start: strona do grania ze znajomymi
-
-Wrzuć zawartość folderu `www/` na dowolny hosting stron statycznych (GitHub Pages, Netlify, Firebase Hosting).
-Domyślnie gra łączy telefony przez publiczny serwer `broker.emqx.io` — nie trzeba zakładać żadnych kont.
-To serwer testowy: działa za darmo, ale nikt nie gwarantuje jego dostępności, a dane pokojów są publiczne
-(trudne do znalezienia, ale nie szyfrowane). Na premierę w App Store przejdź na Firebase (krok 1).
-Po wrzuceniu ustaw `joinUrl` w `config.js` na adres strony — w poczekalni pojawi się kod QR.
-
-## Krok 1. Backend (Firebase, darmowy plan wystarczy na start)
-
-1. Wejdź na console.firebase.google.com i utwórz projekt.
-2. **Authentication → Sign-in method →** włącz **Anonymous**.
-3. **Firestore Database →** utwórz bazę (region `eur3` albo `europe-central2`).
-4. Wklej zawartość `firestore.rules` w zakładce **Rules** i opublikuj.
-5. **Project settings → Your apps →** dodaj aplikację **Web** i skopiuj obiekt `firebaseConfig`.
-6. W `www/config.js` ustaw `net: "firebase"` i wklej konfigurację do pola `firebase`.
-7. Opcjonalnie: Firestore → TTL na kolekcji `rooms`, żeby stare pokoje same znikały.
-
-Od tej chwili gra działa między telefonami. Możesz to sprawdzić, wrzucając `www/` na dowolny hosting (np. Firebase Hosting: `firebase deploy`) i otwierając stronę na dwóch telefonach.
-
-## Krok 2. Aplikacja iOS
-
-Do tego potrzebujesz Maca z Xcode i konta Apple Developer (99 USD rocznie).
-
-```bash
-npm install
-npx cap add ios        # tworzy projekt Xcode w folderze ios/
-npm run assets         # ikony i ekran startowy z resources/icon.png i resources/splash.png
-npx cap sync ios
-npx cap open ios       # otwiera Xcode
+```
+Tajniak/
+├── ios/                    ← aplikacja na iPhone'a (SwiftUI, iOS 17+)
+│   ├── Tajniak.xcodeproj   ← to otwierasz w Xcode
+│   ├── Info.plist
+│   └── Tajniak/            ← kod: ekrany, kolory, połączenie z serwerem
+└── server/                 ← serwer gry z bazą danych (Node.js + SQLite)
+    ├── src/                ← logika gry, baza, API
+    ├── data/scenariusze.json  ← 60 spraw
+    ├── test/run.js         ← test całej rozgrywki
+    └── Dockerfile          ← do wrzucenia na serwer w chmurze
 ```
 
-W Xcode:
-1. **Signing & Capabilities →** wybierz swój zespół (Team). Bundle ID: `pl.tajniak.gra` (możesz zmienić w `capacitor.config.json`).
-2. Dodaj do `Info.plist` opis aparatu (zadania „zrób zdjęcie”):
-   `NSCameraUsageDescription` = „Zdjęcia dowodów z zadań. Zostają tylko na Twoim telefonie.”
-3. **Product → Archive → Distribute App → App Store Connect.**
-4. W App Store Connect: TestFlight dla znajomych, potem wysyłka do recenzji.
+## 1. Uruchom serwer na Macu (2 minuty)
 
-## Krok 3. Zakupy w aplikacji (płatne tryby)
+1. Zainstaluj Node.js w wersji **22 lub nowszej** z https://nodejs.org (wersja LTS).
+2. Otwórz Terminal i wpisz:
+   ```
+   cd ŚCIEŻKA/DO/Tajniak/server
+   npm start
+   ```
+   Zobaczysz: `Tajniak serwer działa: http://0.0.0.0:3000 (spraw: 60 …)`.
+   Serwer nie potrzebuje żadnych paczek. Baza danych tworzy się sama w `server/data/tajniak.db`.
+3. Sprawdź w przeglądarce: http://localhost:3000/health → `{"ok":true,"scenarios":60,…}`.
 
-Gra pyta o zakupy przez obiekt `window.TJ_STORE`:
+Test całej gry (5 symulowanych graczy, przyspieszony zegar): `npm test`.
 
-```js
-window.TJ_STORE = {
-  owned: modeId => boolean,      // czy gospodarz ma ten tryb
-  buy: modeId => Promise         // uruchamia zakup
-};
+## 2. Otwórz aplikację w Xcode
+
+1. Wejdź do folderu `ios` i kliknij dwa razy **Tajniak.xcodeproj** (potrzebny Xcode 16 lub nowszy).
+2. Kliknij projekt **Tajniak** po lewej → zakładka **Signing & Capabilities** → w polu **Team** wybierz swoje konto Apple (wystarczy darmowe).
+3. Zmień **Bundle Identifier** z `com.example.tajniak` na własny, np. `pl.twojeimie.tajniak`.
+4. Na górze wybierz symulator (np. iPhone 16) i naciśnij ▶︎ (Cmd+R).
+
+W symulatorze aplikacja od razu łączy się z serwerem na Macu (`http://localhost:3000`).
+
+## 3. Gra na prawdziwych telefonach
+
+**W jednej sieci Wi-Fi (najprościej na imprezie z Makiem):**
+1. Serwer działa na Macu (`npm start`).
+2. Sprawdź IP Maca: Ustawienia systemowe → Wi-Fi → Szczegóły → Adres IP (np. `192.168.1.10`).
+3. Na iPhonie podłączonym kablem wybierz go w Xcode jako cel i naciśnij ▶︎. Za pierwszym razem włącz na telefonie: Ustawienia → Prywatność i ochrona → Tryb dewelopera.
+4. W aplikacji stuknij **koło zębate** na ekranie startowym i wpisz `http://192.168.1.10:3000`, potem **Sprawdź połączenie**. Zgódź się na dostęp do sieci lokalnej.
+
+**Przez internet (gracze w różnych miejscach, App Store):** wrzuć serwer do chmury, np. Render.com:
+1. Wrzuć folder `server` do repozytorium na GitHubie.
+2. Na render.com: New → Web Service → wybierz repozytorium → Runtime: **Docker** → Create.
+3. Dostaniesz adres typu `https://tajniak-xxxx.onrender.com`. Wpisz go w aplikacji (koło zębate), a przed wydaniem w App Store zmień domyślny adres w `ios/Tajniak/GameStore.swift` (`defaultServer`).
+
+Dobrze działają też Railway, Fly.io albo każdy VPS z Dockerem. Na darmowym planie Render serwer usypia po 15 min bezczynności, a pierwsze połączenie trwa wtedy ok. 30 s. Gry są krótkie, więc baza może się czyścić przy restarcie. Serwer i tak usuwa gry starsze niż 24 h.
+
+## Jak działa gra po stronie serwera
+
+| Co | Jak |
+| --- | --- |
+| Kod gry | 4 znaki (bez mylących O/0, I/1). Host zakłada grę, reszta dołącza kodem. |
+| Lobby | 3–10 graczy, imię + płeć. Host wybiera poziom, czas rundy (10–40 min) i „Gracze jako podejrzani”. |
+| Start | Losowa sprawa z poziomu, bez powtórek w tej grupie. Imiona graczy trafiają do miejsc S1, S2…, formy „był/była” wg płci. Ofiara zawsze fikcyjna. |
+| Role | 1 Tajniak, 1 Geniusz, reszta Detektywi. Każdy prawdziwy fakt dostają dokładnie 2 osoby. |
+| Czas | Koperta A od startu, B w 3. min, C w 6. min. Podpowiedzi Geniusza w 2., 4., 6. i 8. min. |
+| Strzał Tajniaka | Raz, od 2. minuty. Trafienie jest ciche, a kolejne podpowiedzi Geniusza stają się fałszywe. Pudło daje wszystkim superpodpowiedź. |
+| Oskarżenie | Każdy głosuje kto / jak / dlaczego (głos można zmienić). Runda kończy się, gdy zagłosują wszyscy, minie czas albo host ją zakończy. Detektywi wygrywają przy 3 z 3. |
+| Tajemnice | Serwer wysyła każdemu tylko jego widok: rozwiązanie widzi wyłącznie Tajniak, a podpowiedzi wyłącznie Geniusz. |
+
+Aplikacja odświeża stan co 1,5 s, a zegar jest zsynchronizowany z serwerem.
+
+### API (dla ciekawych)
+
+Nagłówek `X-Player-Token` dostajesz przy założeniu gry albo dołączeniu.
+
+```
+POST /api/games                 {name, gender}            → {code, playerId, token}
+POST /api/games/{kod}/join      {name, gender}            → {code, playerId, token}
+GET  /api/games/{kod}                                     → stan gry dla tego gracza
+POST /api/games/{kod}/settings  {level, playersAsSuspects, durationMinutes}   (host)
+POST /api/games/{kod}/start                                (host)
+POST /api/games/{kod}/shot      {targetPlayerId}           (Tajniak)
+POST /api/games/{kod}/vote      {kto: "S3", jak, dlaczego}
+POST /api/games/{kod}/finish                               (host)
+POST /api/games/{kod}/lobby                                (host, nowa runda)
+POST /api/games/{kod}/leave
+GET  /health
 ```
 
-Najprościej podłączyć to przez **RevenueCat** (`@revenuecat/purchases-capacitor`):
-- w App Store Connect utwórz produkty: 5 × „tryb” (non-consumable, 14,99 zł) i „Wszystkie tryby” (39,99 zł),
-- w RevenueCat utwórz entitlement na każdy tryb i jeden „all”,
-- w `owned()` sprawdzaj entitlement trybu albo „all”, w `buy()` wywołuj `Purchases.purchaseStoreProduct`.
+## Co zmienić samemu
 
-Potem ustaw w `config.js` `unlockAll: false`. Płaci tylko gospodarz, reszta dołącza za darmo, bo blokada działa przy zakładaniu pokoju.
-
-Uwaga: obiecana w projekcie „nowa paczka misji co miesiąc” w pakiecie 39,99 zł jednorazowo to zobowiązanie na lata. Rozważ subskrypcję albo zmień opis oferty.
-
-## Krok 4. Przed wysyłką do Apple — lista kontrolna
-
-- **Alkohol (wytyczna 1.4.3):** przełącznik alkoholu jest domyślnie wyłączony, misje z alkoholem mają zawsze wersję bez. Nie pokazuj alkoholu na screenach ani w opisie.
-- **Pikantne 18+:** każdy gracz potwierdza 18+ w poczekalni. W App Store Connect ustaw kategorię wiekową 17+ (lub 18+ w nowym systemie ocen).
-- **Zdjęcia:** nie wysyłamy ich na serwer, zostają w pamięci telefonu i znikają po zamknięciu gry. Napisz to w „App Privacy”.
-- **Prywatność:** zbierane dane to imię w grze i anonimowy identyfikator Firebase. Potrzebny link do polityki prywatności.
-- **Wytyczna 4.2 (minimalna funkcjonalność):** aplikacja z samym WebView bywa odrzucana. Pomaga: natywne wibracje (`@capacitor/haptics`), działanie offline ekranu „Jak grać”, porządne ikony i ekran startowy.
-- **Testy:** zgodnie z projektem rozegraj 10–15 rund przez TestFlight i popraw punktację w silniku (`compute()` w `www/index.html`).
-
-## Czego jeszcze nie ma
-
-- Prawdziwe zakupy — gotowe miejsce na podpięcie (`TJ_STORE`), ale samą integrację musisz dodać z RevenueCat lub StoreKit.
-- Automatyczny „balans z danych” (misje wykonywane w <30% / >85% gier zmieniają trudność) — wymaga zbierania statystyk w Firebase; dane są już w akcjach `done`, brakuje skryptu, który je liczy.
-- Księga rad jako plik PDF — teraz jest przycisk „Kopiuj Księgę rad”.
-- Wariant „łyk albo −2 pkt” w Osiemnastce i limit łyków — przełącznik alkoholu jest, ta konkretna mechanika jeszcze nie.
-- Wspólne zdjęcia dowodów w podsumowaniu — celowo zostają tylko na telefonie autora (prościej z prywatnością i moderacją).
+- Kolory i czcionki: `ios/Tajniak/Theme.swift`.
+- Teksty ekranów: pliki w `ios/Tajniak/Views/`.
+- Sprawy: `server/data/scenariusze.json` (po zmianie uruchom `npm test`).
+- Czasy kopert i podpowiedzi: początek `server/src/game.js`.
